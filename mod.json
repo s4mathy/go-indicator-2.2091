@@ -1,0 +1,56 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091"
+  },
+  "id": "prevter.go-indicator",
+  "name": "Go! Indicator",
+  "version": "v1.4.0-beta.1",
+  "developer": "prevter",
+  "description": "Add custom markers to your progress bar",
+  "tags": [
+    "interface",
+    "customization"
+  ],
+  "links": {
+    "source": "https://github.com/s4mathy/go-indicator-2.2091"
+  },
+  "resources": {
+    "sprites": [
+      "res/*.png"
+    ]
+  },
+  "dependencies": {
+    "cvolton.level-id-api": ">=v2.0.0",
+    "geode.node-ids": ">=1.17.0"
+  },
+  "settings": {
+    "show-indicators": {
+      "type": "bool",
+      "name": "Mostrar indicadores",
+      "description": "Apagalo para ocultar todos sin borrarlos.",
+      "default": true
+    },
+    "hide-in-practice": {
+      "type": "bool",
+      "name": "Ocultar en practica",
+      "description": "No muestra indicadores en modo practica.",
+      "default": false
+    },
+    "hide-labels": {
+      "type": "bool",
+      "name": "Ocultar textos",
+      "description": "Deja solo las marcas en la barra.",
+      "default": false
+    },
+    "auto-best": {
+      "type": "bool",
+      "name": "Marcar mi best",
+      "description": "Agrega una marca automatica en tu mejor porcentaje.",
+      "default": false
+    }
+  }
+}
