@@ -4,7 +4,7 @@
 class IndicatorNode : public cocos2d::CCNode {
 protected:
     cocos2d::CCSprite* m_indicator{};
-    geode::Label* m_label{};
+    cocos2d::CCLabelBMFont* m_label{};
 
 public:
     static IndicatorNode* create(IndicatorData const& data, float width);

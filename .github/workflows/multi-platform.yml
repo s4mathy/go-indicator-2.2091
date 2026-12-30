@@ -26,10 +26,11 @@ jobs:
     needs: [build]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: geode-sdk/build-geode-mod/combine@main
         id: build
       - env:
           GH_TOKEN: ${{ github.token }}
           OUTPUT: ${{ steps.build.outputs.build-output }}
         run: |
-          gh release create v1.4.0-beta.1 "$OUTPUT"/*.geode --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Go! Indicator para GD 2.2091" --notes "Port no oficial para Windows y Android. Original: prevter/gd-go-indicator. Port base: zLeonelDev (PR 12). Licencia MIT."
+          gh release create "$(jq -r .version mod.json)" "$OUTPUT"/*.geode --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Go! Indicator para GD 2.2091" --notes "Port no oficial para Windows y Android. Original: prevter/gd-go-indicator. Port base: zLeonelDev (PR 12). Licencia MIT."

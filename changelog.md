@@ -1,3 +1,8 @@
+# 1.4.0-beta.2
+- No upper scale limit
+- Original 2.2081 look for labels and font button
+- Added Reset and Clear buttons
+
 # 1.3.0
 - Ported to Geometry Dash 2.2081
 - Added individual label scale option (thanks @glowrock)

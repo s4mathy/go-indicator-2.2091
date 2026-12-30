@@ -1,4 +1,3 @@
-#include <Geode/ui/Label.hpp>
 #include "LevelIndicatorsList.hpp"
 #include "../GoIndicatorPlayLayer.hpp"
 #include "../structs/IndicatorData.hpp"
@@ -50,7 +49,7 @@ bool LevelIndicatorsList::init(std::string id) {
     m_enableToggler->toggle(IndicatorData::hasIndicators(m_levelId));
     togglerMenu->addChildAtPosition(m_enableToggler, geode::Anchor::TopRight, {-75.f, -20.f});
 
-    auto enabledLabel = geode::Label::create("Enabled", "bigFont.fnt");
+    auto enabledLabel = cocos2d::CCLabelBMFont::create("Enabled", "bigFont.fnt");
     enabledLabel->setScale(0.4f);
     togglerMenu->addChildAtPosition(enabledLabel, geode::Anchor::TopRight, {-35.f, -20.f});
     m_mainLayer->addChild(togglerMenu);
@@ -75,9 +74,9 @@ bool LevelIndicatorsList::init(std::string id) {
     );
     sidebarMenu->addChild(addIndicatorButton);
 
-    auto maxWidthLabel = geode::Label::create("Universal\nScale", "bigFont.fnt");
-    maxWidthLabel->setLimitLabelWidth(76.f, 0.5f, 0.1f);
-    maxWidthLabel->setAlignment(geode::Label::Alignment::Center);
+    auto maxWidthLabel = cocos2d::CCLabelBMFont::create("Universal\nScale", "bigFont.fnt");
+    maxWidthLabel->limitLabelWidth(76.f, 0.5f, 0.1f);
+    maxWidthLabel->setAlignment(cocos2d::kCCTextAlignmentCenter);
     sidebarMenu->addChild(maxWidthLabel);
 
     m_maxWidthInput = geode::TextInput::create(100.f, "30.00", "bigFont.fnt");
@@ -87,7 +86,7 @@ bool LevelIndicatorsList::init(std::string id) {
     m_maxWidthInput->setCallback([this](std::string const& text) {
         auto value = geode::utils::numFromString<double>(text);
         if (!value) return;
-        double clamped = std::clamp(*value, 5.0, 60.0);
+        double clamped = std::max(*value, 1.0);
         geode::Mod::get()->setSavedValue(fmt::format("max-width-{}", m_levelId), clamped);
         for (int i = 0; i <= m_indicators.size(); i++) {
             geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, i), clamped);
@@ -103,6 +102,34 @@ bool LevelIndicatorsList::init(std::string id) {
     m_maxWidthInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", m_levelId), 20.0)));
     updateUniversalInputPlaceholder(m_maxWidthInput);
     sidebarMenu->addChild(m_maxWidthInput);
+
+    auto resetButton = geode::cocos::CCMenuItemExt::createSpriteExtra(
+        ButtonSprite::create("Reset", 60.f, true, "bigFont.fnt", "GJ_button_05.png", 24.f, 0.5),
+        [this](auto) {
+            geode::Mod::get()->setSavedValue(fmt::format("max-width-{}", m_levelId), 20.0);
+            for (int i = 0; i <= m_indicators.size(); i++) {
+                geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, i), 20.0);
+            }
+            m_maxWidthInput->setString("20.00");
+            this->refreshList();
+        }
+    );
+    sidebarMenu->addChild(resetButton);
+
+    auto clearButton = geode::cocos::CCMenuItemExt::createSpriteExtra(
+        ButtonSprite::create("Clear", 60.f, true, "bigFont.fnt", "GJ_button_06.png", 24.f, 0.5),
+        [this](auto) {
+            geode::createQuickPopup(
+                "Clear", "Delete all indicators of this level?", "Cancel", "Delete",
+                [self = geode::Ref(this)](auto, bool confirmed) {
+                    if (!confirmed) return;
+                    self->m_indicators.clear();
+                    self->refreshList();
+                }
+            );
+        }
+    );
+    sidebarMenu->addChild(clearButton);
 
     sidebarMenu->setLayout(
         geode::ColumnLayout::create()
@@ -191,7 +218,7 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     cell->addChildAtPosition(labelInput, geode::Anchor::BottomLeft, {187.5f, 20.f});
 
     // individual scale label
-    auto scaleLabel = geode::Label::create("Scale", "bigFont.fnt");
+    auto scaleLabel = cocos2d::CCLabelBMFont::create("Scale", "bigFont.fnt");
     scaleLabel->setScale(0.3f);
     scaleLabel->setID("scale-label"_spr);
     cell->addChildAtPosition(scaleLabel, geode::Anchor::BottomLeft, {245.f, 29.f});
@@ -204,11 +231,11 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     scaleInput->setCallback([this, index](std::string const& text) {
         auto value = geode::utils::numFromString<double>(text);
         if (!value) return;
-        double clamped = std::clamp(*value, 5.0, 60.0);
+        double clamped = std::max(*value, 1.0);
         geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, index), clamped);
         updateUniversalInputPlaceholder(m_maxWidthInput);
     });
-    scaleInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("indicator-width-{}-{}", m_levelId, index)), 20));
+    scaleInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("indicator-width-{}-{}", m_levelId, index), 20.0)));
     scaleInput->setID("scale-input"_spr);
     cell->addChildAtPosition(scaleInput, geode::Anchor::BottomLeft, {245.f, 16.f});
 
@@ -244,6 +271,14 @@ void LevelIndicatorsList::refreshList() {
         auto cell = createIndicatorCell(m_indicators[i], i);
         m_indicatorCells.push_back(cell);
         layer->addChild(cell);
+    }
+
+    if (m_indicators.empty()) {
+        auto empty = cocos2d::CCLabelBMFont::create("No indicators yet.\nTap Add!", "bigFont.fnt");
+        empty->setAlignment(cocos2d::kCCTextAlignmentCenter);
+        empty->setScale(0.5f);
+        empty->setOpacity(150);
+        layer->addChild(empty);
     }
 
     auto height = std::max(42.f * static_cast<float>(m_indicators.size()), 215.f);
